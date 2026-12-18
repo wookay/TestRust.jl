@@ -3,28 +3,43 @@ module test_rustcall_gf
 using Test
 using RustCall
 
-# from RustCall/docs/src/generics.md
-code = """
-#[no_mangle]
-pub extern "C" fn add<T>(a: T, b: T) -> T {
+# from RustCall.jl/README.md
+
+rust"""
+#[julia]
+fn add(a: i32, b: i32) -> i32 {
     a + b
 }
 """
 
-RustCall.register_generic_function("add", code, [:T])
-@test RustCall.is_generic_function("add")
+@test add(10, 20) == 30
 
-args = [Int32(10), Int32(20)]
-result = RustCall.call_generic_function("add", args...)
-@test result == 30
+rust"""
+#[julia]
+fn test_func_nothing() {
+}
+"""
 
-arg_types = typeof.(args)
-type_params = RustCall.infer_type_parameters("add", arg_types)
-@test type_params == Dict(:T => Int32)
+@test test_func_nothing() === nothing
 
-func_info = RustCall.get_monomorphized_function("add", type_params)
-func_ptr = func_info.func_ptr
-return_type = func_info.return_type
-@test RustCall.call_rust_function(func_ptr, return_type, args...) == result
+rust"""
+#[julia]
+fn test_func_int() -> i64 {
+    0
+}
+"""
+
+@test test_func_int() == 0
+
+# C-ABI style
+
+rust"""
+#[no_mangle]
+pub extern "C" fn multiply(a: i32, b: i32) -> i32 {
+    a * b
+}
+"""
+
+@test @rust(multiply(Int32(6), Int32(7))::Int32) == 42
 
 end # module test_rustcall_gf

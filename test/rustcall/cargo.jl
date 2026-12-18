@@ -10,12 +10,4 @@ deps = [
 ]
 @test RustCall.validate_dependencies(deps) === nothing
 
-rust"""
-#[julia]
-fn test_func() {
-}
-"""
-
-@test test_func() === nothing
-
 end # module test_rustcall_cargo
